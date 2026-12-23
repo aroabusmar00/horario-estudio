@@ -146,6 +146,7 @@
     return r + '</div>';
   }
 
+  const HECHO = '<svg class="hecho" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="m4.4 8.3 2.4 2.4 4.8-5"/></svg>';
   function cosa(h) {
     const c = L.contenido(estado.plan, h), rec = c.id && destinoDe(c.id);
     if (c.tipo === 'nada') return '';
@@ -158,7 +159,7 @@
     if (!L.esSesion(c)) return abre + (c.tipo === 'margen' ? 'margen' : 'vacia') + '"><span><span class="corto">' + p + ': </span>' + esc(c.texto || nombre(c)) + '</span></button>';
     const m = marcaDe(c.id);
     const nota = rec ? 'Recolocada' : L.bloqueada(estado.plan, h) ? 'Bloqueada' : m ? NOMBRES[m] : '';
-    return abre + (rec ? 'recolocada' : '') + '"><b>' + esc(nombre(c)) + '</b><small>' + esc(mayus(c.tipo === 'prep' ? 'web y materiales' : c.tarea)) +
+    return abre + (rec ? 'recolocada' : '') + '"><b>' + esc(nombre(c)) + (m === 'hecha' && !rec ? HECHO : '') + '</b><small>' + esc(mayus(c.tipo === 'prep' ? 'web y materiales' : c.tarea)) +
       '</small><small class="num suave">' + rango(L.bloqueada(estado.plan, h) ? L.horas(estado.plan, h) : L.ventana(estado.plan, h)) + (nota ? ', ' + nota.toLowerCase() : '') + '</small></button>';
   }
 
