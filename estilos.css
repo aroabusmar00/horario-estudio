@@ -91,7 +91,7 @@ body.en-sesion { padding-bottom: 0; }
 .sesion .cuando { font-size: .875rem; color: var(--suave); }
 .sesion h2 { color: var(--c, var(--tinta)); }
 .sesion .tarea { line-height: 1.35; }
-.sesion .arriba .principal { flex: none; min-width: 112px; min-height: 48px; }
+.sesion .arriba button { flex: none; min-width: 112px; min-height: 48px; }
 .sesion.tranquila { background: none; padding-block: 12px; gap: 2px; }
 .pie { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .pie .plano { margin: -4px -8px 0; }

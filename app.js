@@ -93,7 +93,7 @@
     return { texto: s && s.h ? 'Recolocada al ' + cuando(s.h) : 'Recolocada', resto: r.resto };
   }
 
-  function tarjeta(h, ahora) {
+  function tarjeta(h, ahora, toca) {
     const c = L.contenido(estado.plan, h);
     if (c.tipo === 'nada') return '';
     if (c.tipo === 'examen') return '';
@@ -104,7 +104,7 @@
     const v = L.ventana(estado.plan, h), bloq = L.bloqueada(estado.plan, h), rec = destinoDe(c.id), m = marcaDe(c.id);
     const enMarcha = timer && timer.id === c.id;
     const boton = rec || m === 'hecha' ? '' : enMarcha ? '<button class="principal" data-a="ver-sesion">Seguir</button>'
-      : L.minutosParaEmpezar(estado.plan, h, ahora) ? '<button class="principal" data-a="empezar" data-h="' + h + '">Empezar</button>' : '';
+      : L.minutosParaEmpezar(estado.plan, h, ahora) ? '<button' + (toca ? ' class="principal"' : '') + ' data-a="empezar" data-h="' + h + '">Empezar</button>' : '';
     return '<section class="sesion"' + asigDe(c) + '><div class="arriba"><div>' +
       '<p class="cuando num">' + mayus(parte(h)) + ', ' + (bloq ? 'bloqueada' : rango(v)) + '</p><h2>' + esc(c.asig ? A[c.asig].nombre : nombre(c)) + '</h2>' +
       '<p class="tarea">' + esc(mayus(c.tarea)) + (c.recuperada ? ' (recolocada)' : '') + '</p></div>' + boton + '</div>' +
@@ -132,7 +132,13 @@
         '<strong>' + esc(ex.nombre) + '</strong><span class="peq num">' + mayus(SEMANA[diaSemana(ex.examen.fecha)]) + ' ' + dia(ex.examen.fecha) + ' de ' + mes(ex.examen.fecha) + ', ' + ex.examen.ini + '–' + ex.examen.fin + '</span></div></section>';
       if (ex.dias === 0 && ahora.min < aMin(ex.examen.ini)) r += '<p class="optativo">Si te apetece, un repaso ligero de 20 minutos antes de ir. Es opcional.</p>';
     }
-    if (L.fechas.includes(f)) r += [f + 'm', f + 't'].map(h => tarjeta(h, ahora)).join('');
+    if (L.fechas.includes(f)) {
+      // Solo destaca el botón de la sesión que toca: la que está en marcha o la primera disponible
+      const hs = [f + 'm', f + 't'], id = h => L.contenido(estado.plan, h).id;
+      const toca = hs.find(h => timer && timer.id === id(h)) || hs.find(h => L.esSesion(L.contenido(estado.plan, h)) &&
+        marcaDe(id(h)) !== 'hecha' && !estado.plan.recolocadas[id(h)] && L.minutosParaEmpezar(estado.plan, h, ahora));
+      r += hs.map(h => tarjeta(h, ahora, h === toca)).join('');
+    }
     else if (f < L.fechas[0]) r += '<p class="suave">El horario empieza el ' + fechaLarga(L.fechas[0]) + '.</p>';
     else r += '<section class="sesion tranquila"><h2>Exámenes terminados</h2><p class="suave">El horario acabó el ' + fechaLarga(L.fechas[L.fechas.length - 1]) + '.</p></section>';
     const n = sinMarcar(ahora).length;
